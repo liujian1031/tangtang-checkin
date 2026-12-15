@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#73a9ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="糖糖打卡">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>糖糖打卡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f5f7fa;color:#222;
+  display:flex;flex-direction:column;
+  height:100dvh;padding:8px 10px 12px;
+  padding-left:max(10px,env(safe-area-inset-left));
+  padding-right:max(10px,env(safe-area-inset-right));
+  padding-bottom:max(12px,env(safe-area-inset-bottom));
+  user-select:none;
+}
+/* ===== 顶部栏 ===== */
+.top-bar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;height:38px;flex:0 0 auto;margin-bottom:6px;}
+.brand{font-size:16px;font-weight:700;letter-spacing:.5px;color:#2a4d7a;flex:0 0 auto;margin-right:2px;}
+.btn{
+  border:none;border-radius:9px;background:#73a9ff;color:#fff;
+  font-size:13px;font-weight:600;padding:7px 11px;line-height:1;flex:0 0 auto;
+  transition:transform .12s ease,background .12s ease;
+}
+.btn:active{transform:scale(.94);background:#5d98f5;}
+.btn.ghost{background:#e6eefb;color:#3a679f;}
+.btn.ghost:active{background:#d7e4f8;}
+.spacer{flex:1 1 auto;}
+.week-text{font-size:13px;font-weight:600;color:#54708f;white-space:nowrap;flex:0 0 auto;}
+.progress{
+  font-size:13px;font-weight:700;color:#fff;background:#9db4cc;
+  padding:6px 10px;border-radius:20px;white-space:nowrap;flex:0 0 auto;
+  transition:background .25s ease;
+}
+.progress.full{background:#37b26b;}
+/* ===== 表格 ===== */
+.grid-wrap{flex:1 1 auto;min-height:0;display:flex;}
+table{
+  width:100%;height:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;
+}
+th,td{position:relative;text-align:center;vertical-align:middle;overflow:hidden;border-radius:7px;}
+thead th{
+  background:#e9eef5;color:#3c5673;font-size:13px;font-weight:700;
+  height:34px;padding:2px 4px;
+}
+thead th.day-today{background:#ffb066;color:#fff;box-shadow:0 0 0 2px #ff9a3d inset;}
+thead th:first-child{background:#dfe6ef;color:#5b738f;font-size:12px;width:64px;}
+tbody td{font-size:13px;font-weight:600;line-height:1.15;padding:2px 4px;cursor:pointer;
+  transition:transform .12s ease,filter .15s ease;}
+tbody td:first-child{
+  background:#eef2f7;color:#5b738f;font-size:12px;font-weight:700;cursor:default;
+}
+tbody td:active{transform:scale(.97);}
+/* 学科配色 */
+.math{background:#d3e6ff;color:#17457f;}
+.chinese{background:#ffe6cd;color:#7a4212;}
+.english{background:#d2f1dc;color:#145c33;}
+.physics{background:#ffd9e3;color:#7d1f38;}
+/* 今日列底纹 */
+td.today-col{box-shadow:0 0 0 2px #ff9a3d inset;}
+/* 完成态 */
+td.done{filter:saturate(.65) brightness(1.03);}
+td.done .label{opacity:.55;}
+td.done::after{
+  content:"";position:absolute;top:50%;left:50%;
+  width:72px;height:72px;
+  max-width:82%;max-height:82%;
+  transform:translate(-50%,-50%);
+  background-image:url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d71920' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 30 L30 46'/%3E%3Cpath d='M82 30 L70 46'/%3E%3Ccircle cx='50' cy='54' r='34'/%3E%3C/g%3E%3Ccircle cx='35' cy='50' r='6.5' fill='%23111111'/%3E%3Ccircle cx='65' cy='50' r='6.5' fill='%23111111'/%3E%3Ccircle cx='37' cy='47.5' r='2.2' fill='white'/%3E%3Ccircle cx='67' cy='47.5' r='2.2' fill='white'/%3E%3Cpath d='M46 61 L54 61 L50 66 Z' fill='%23d71920'/%3E%3Cpath d='M50 66 Q44 73 38 69' stroke='%23111111' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M50 66 Q56 73 62 69' stroke='%23111111' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='64' r='5.5' fill='%23ff9eb1' opacity='0.85'/%3E%3Ccircle cx='76' cy='64' r='5.5' fill='%23ff9eb1' opacity='0.85'/%3E%3Cpath d='M16 56 L28 58 M16 66 L28 64 M84 56 L72 58 M84 66 L72 64' stroke='%23d71920' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  pointer-events:none;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.95));
+}
+/* 礼花 */
+th .party{
+  display:none;position:absolute;top:1px;right:3px;font-size:12px;
+}
+th.day-complete .party{display:block;animation:pop .9s ease-in-out infinite alternate;}
+@keyframes pop{from{transform:scale(.85) rotate(-8deg);}to{transform:scale(1.15) rotate(8deg);}}
+/* 竖屏提示 */
+.rotate-tip{
+  display:none;position:fixed;inset:0;background:#f5f7fa;z-index:99;
+  align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  font-size:17px;font-weight:700;color:#3a679f;text-align:center;padding:20px;
+}
+@media (orientation:portrait) and (max-width:900px){
+  .rotate-tip{display:flex;}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="brand">糖糖打卡</span>
+  <button class="btn ghost" id="prevWeek">‹ 上一周</button>
+  <button class="btn ghost" id="backWeek">本周</button>
+  <button class="btn ghost" id="nextWeek">下一周 ›</button>
+  <span class="spacer"></span>
+  <span class="week-text" id="weekText"></span>
+  <span class="progress" id="progress">0 / 0</span>
+  <button class="btn ghost" id="clearWeek">清空本周</button>
+</div>
+
+<div class="grid-wrap">
+  <table id="planTable">
+    <thead>
+      <tr>
+        <th class="slot">时段</th>
+        <th data-day="0">周一<span class="party">🎉</span></th>
+        <th data-day="1">周二<span class="party">🎉</span></th>
+        <th data-day="2">周三<span class="party">🎉</span></th>
+        <th data-day="3">周四<span class="party">🎉</span></th>
+        <th data-day="4">周五<span class="party">🎉</span></th>
+        <th data-day="5">周六<span class="party">🎉</span></th>
+        <th data-day="6">周日<span class="party">🎉</span></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="rotate-tip">
+  <div>↻</div>
+  <div>把平板横过来看</div>
+  <div style="font-size:13px;font-weight:500;color:#7b91a8;">横屏才能一屏放下整周计划</div>
+</div>
+
+<script>
+const STORE_KEY = "tangtangStudyPlanV1";
+const EMPTY = "";
+
+/* 课表：每行一个时段，7 个格子对应周一至周日 */
+const ROWS = [
+  { slot: "上午", cells: [
+    {t:"一年攻克数学", c:"math"}, {t:"一年攻克数学", c:"math"}, {t:"数学·做题", c:"math"},
+    {t:"一年攻克数学", c:"math"}, {t:"一年攻克数学", c:"math"}, {t:"数学·做题", c:"math"},
+    {t:"李永乐物理", c:"physics"} ] },
+  { slot: "上午", cells: [
+    {t:"小蓝网课", c:"chinese"}, {t:"小蓝网课", c:"chinese"}, {t:"小蓝网课", c:"chinese"},
+    {t:"小蓝网课", c:"chinese"}, {t:"小蓝网课", c:"chinese"}, {t:"小蓝网课", c:"chinese"},
+    {t:"刘老师英语", c:"english"} ] },
+  { slot: "上午", cells: [
+    {t:"语文第二教材", c:"chinese"}, {t:"语文第二教材", c:"chinese"}, {t:"语文第二教材", c:"chinese"},
+    {t:"语文第二教材", c:"chinese"}, {t:"语文第二教材", c:"chinese"}, {t:"语文第二教材", c:"chinese"},
+    {t:"红楼梦", c:"chinese"} ] },
+  { slot: "下午", cells: [
+    {t:"胡小群", c:"math"}, {t:"作文", c:"chinese"}, {t:"李永乐物理", c:"physics"},
+    {t:"胡小群", c:"math"}, {t:"李永乐物理", c:"physics"}, {t:"作文", c:"chinese"},
+    {t:EMPTY, c:EMPTY} ] },
+  { slot: "下午", cells: [
+    {t:"刘老师英语", c:"english"}, {t:"刘老师英语", c:"english"}, {t:"刘老师英语", c:"english"},
+    {t:"刘老师英语", c:"english"}, {t:"刘老师英语", c:"english"},
+    {t:EMPTY, c:EMPTY}, {t:EMPTY, c:EMPTY} ] },
+  { slot: "下午", cells: [
+    {t:"读书会", c:"chinese"}, {t:"史记", c:"chinese"}, {t:"读书会", c:"chinese"},
+    {t:"史记", c:"chinese"}, {t:"读书会", c:"chinese"}, {t:"红楼梦", c:"chinese"},
+    {t:EMPTY, c:EMPTY} ] },
+  { slot: "晚上", cells: [
+    {t:"Raz 伴读", c:"english"}, {t:"Raz 伴读", c:"english"}, {t:"Raz 伴读", c:"english"},
+    {t:"Raz 伴读", c:"english"}, {t:"Raz 伴读", c:"english"}, {t:"Raz 伴读", c:"english"},
+    {t:"Raz 伴读", c:"english"} ] },
+  { slot: "晚上", cells: [
+    {t:"3500 词", c:"english"}, {t:"3500 词", c:"english"}, {t:"3500 词", c:"english"},
+    {t:"3500 词", c:"english"}, {t:"3500 词", c:"english"}, {t:"3500 词", c:"english"},
+    {t:EMPTY, c:EMPTY} ] },
+  { slot: "晚上", cells: [
+    {t:"傲德", c:"math"}, {t:"789", c:"math"}, {t:"傲德", c:"math"},
+    {t:"789", c:"math"}, {t:"傲德", c:"math"}, {t:"789", c:"math"},
+    {t:EMPTY, c:EMPTY} ] },
+  { slot: "晚上", cells: [
+    {t:"红楼梦", c:"chinese"}, {t:"红楼梦", c:"chinese"}, {t:"红楼梦", c:"chinese"},
+    {t:"红楼梦", c:"chinese"}, {t:"红楼梦", c:"chinese"}, {t:"红楼梦", c:"chinese"},
+    {t:"红楼梦", c:"chinese"} ] }
+];
+
+/* ---------- 周计算 ---------- */
+function mondayOf(d){
+  const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  date.setDate(date.getDate() + diff);
+  return date;
+}
+function keyOf(d){
+  const m = mondayOf(d);
+  return m.getFullYear() + "-" + String(m.getMonth()+1).padStart(2,"0") + "-" + String(m.getDate()).padStart(2,"0");
+}
+function fmt(d){ return (d.getMonth()+1) + "/" + d.getDate(); }
+
+/* ---------- 存取 ---------- */
+function loadAll(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }catch(e){ return {}; }
+}
+function saveAll(all){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(all)); }catch(e){}
+}
+
+let weekStart = mondayOf(new Date());
+let weekData = {};
+
+/* ---------- 渲染表格骨架（只建一次） ---------- */
+const tbody = document.getElementById("tbody");
+ROWS.forEach((row, r) => {
+  const tr = document.createElement("tr");
+  const slot = document.createElement("td");
+  slot.textContent = row.slot;
+  tr.appendChild(slot);
+  row.cells.forEach((cell, d) => {
+    const td = document.createElement("td");
+    if (cell.t){
+      td.className = cell.c + " cell";
+      td.dataset.id = "r" + r + "d" + d;
+      td.dataset.day = d;
+      const span = document.createElement("span");
+      span.className = "label";
+      span.textContent = cell.t;
+      td.appendChild(span);
+      td.addEventListener("click", () => toggle(td));
+    }
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+});
+
+const ALL_CELLS = Array.from(document.querySelectorAll("td.cell"));
+const TOTAL = ALL_CELLS.length;
+
+function toggle(td){
+  const id = td.dataset.id;
+  if (weekData[id]) delete weekData[id];
+  else weekData[id] = 1;
+  persist();
+  paint();
+}
+
+function persist(){
+  const all = loadAll();
+  all[keyOf(weekStart)] = weekData;
+  saveAll(all);
+}
+
+function paint(){
+  ALL_CELLS.forEach(td => td.classList.toggle("done", !!weekData[td.dataset.id]));
+
+  // 今日列高亮
+  const todayKey = keyOf(new Date());
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  const isThisWeek = todayKey === keyOf(weekStart);
+  document.querySelectorAll("thead th[data-day]").forEach(th => {
+    th.classList.toggle("day-today", isThisWeek && Number(th.dataset.day) === todayIdx);
+  });
+  document.querySelectorAll("td[data-day]").forEach(td => {
+    td.classList.toggle("today-col", isThisWeek && Number(td.dataset.day) === todayIdx);
+  });
+
+  // 进度：分母只算本页有任务的格子
+  const doneCount = ALL_CELLS.filter(td => td.classList.contains("done")).length;
+  const p = document.getElementById("progress");
+  p.textContent = doneCount + " / " + TOTAL;
+  p.classList.toggle("full", doneCount === TOTAL);
+
+  // 某天全部完成 → 标题礼花
+  for (let d = 0; d < 7; d++){
+    const cells = ALL_CELLS.filter(td => Number(td.dataset.day) === d);
+    const allDone = cells.length > 0 && cells.every(td => td.classList.contains("done"));
+    const th = document.querySelector('thead th[data-day="' + d + '"]');
+    if (th) th.classList.toggle("day-complete", allDone);
+  }
+
+  // 周区间文字
+  const end = new Date(weekStart); end.setDate(end.getDate() + 6);
+  document.getElementById("weekText").textContent = fmt(weekStart) + " ~ " + fmt(end);
+}
+
+function render(){
+  weekData = loadAll()[keyOf(weekStart)] || {};
+  paint();
+}
+
+function shiftWeek(n){
+  const d = new Date(weekStart);
+  d.setDate(d.getDate() + n * 7);
+  weekStart = d;
+  render();
+}
+
+document.getElementById("prevWeek").addEventListener("click", () => shiftWeek(-1));
+document.getElementById("nextWeek").addEventListener("click", () => shiftWeek(1));
+document.getElementById("backWeek").addEventListener("click", () => { weekStart = mondayOf(new Date()); render(); });
+document.getElementById("clearWeek").addEventListener("click", () => {
+  if (!Object.keys(weekData).length) return;
+  if (confirm("确定清空本周全部打卡吗？")){
+    weekData = {};
+    persist();
+    paint();
+  }
+});
+
+render();
+
+/* ---------- 服务端离线缓存 ---------- */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
